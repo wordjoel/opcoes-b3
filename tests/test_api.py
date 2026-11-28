@@ -221,7 +221,7 @@ class TestData:
     def test_strategies_are_calculated_and_sorted(self, client):
         body = client.get(f"/api/assets/PETR4/strategies?expiry={EXPIRY}").json()
         base = [row for row in body["candidates"] if row["group"] == "BASE"]
-        assert len(base) == 13
+        assert len(base) == 15
         flags = [row["risk"]["is_approved"] for row in base]
         assert any(flags) and flags == sorted(flags, reverse=True)
         call = next(row for row in body["candidates"] if row["key"] == "long_call")
