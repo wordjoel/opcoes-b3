@@ -235,7 +235,7 @@ class BrapiProvider(DataProvider):
             style=style,
             bid=item.get("bid"),
             ask=item.get("ask"),
-            open_interest=item.get("openInterest"),
+            open_interest=item.get("openInterest") if item.get("openInterest") is not None else item.get("totalPositionQuantity"),
             volume=item.get("volume"),
             trades=item.get("trades"),
             open_interest_change=item.get("openInterestChange"),
