@@ -43,9 +43,9 @@ def candidates_by_key(quotes=None):
 
 
 class TestBuilder:
-    def test_full_grid_builds_all_eleven(self):
+    def test_full_grid_builds_all_thirteen(self):
         built, unavailable = candidates_by_key()
-        assert len(STRUCTURES) == 11
+        assert len(STRUCTURES) == 13
         assert set(built) == {structure.key for structure in STRUCTURES}
         assert unavailable == []
 

@@ -108,6 +108,16 @@ STRUCTURES: tuple[_Structure, ...] = (
         (_LegSpec(BUY, CALL, -1), _LegSpec(SELL, CALL, 0, 2), _LegSpec(BUY, CALL, 1)),
         "Débito pequeno, com ganho máximo se o ativo terminar no strike central.", frozenset({_SIDE}),
     ),
+    _Structure(
+        "put_butterfly", "Borboleta com put",
+        (_LegSpec(BUY, PUT, 1), _LegSpec(SELL, PUT, 0, 2), _LegSpec(BUY, PUT, -1)),
+        "Débito pequeno, com ganho máximo se o ativo terminar no strike central.", frozenset({_SIDE}),
+    ),
+    _Structure(
+        "condor", "Condor",
+        (_LegSpec(BUY, CALL, -2), _LegSpec(SELL, CALL, -1), _LegSpec(SELL, CALL, 1), _LegSpec(BUY, CALL, 2)),
+        "Recebe crédito se o ativo ficar dentro da faixa ampla; asas mais largas que o iron condor.", frozenset({_SIDE, _HIGH}),
+    ),
 )
 _BY_KEY = {structure.key: structure for structure in STRUCTURES}
 
