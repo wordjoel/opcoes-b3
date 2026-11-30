@@ -93,6 +93,14 @@ STRUCTURES: tuple[_Structure, ...] = (
         "Como o straddle, mais barato, mas exige um movimento maior.", long_vol=True,
     ),
     _Structure(
+        "short_straddle", "Straddle vendido", (_LegSpec(SELL, CALL, 0), _LegSpec(SELL, PUT, 0)),
+        "Recebe crédito; lucra se o ativo ficar lateralizado com baixa volatilidade.", frozenset({_SIDE, _HIGH}), long_vol=False, shared_center=True,
+    ),
+    _Structure(
+        "short_strangle", "Strangle vendido", (_LegSpec(SELL, CALL, 1), _LegSpec(SELL, PUT, -1)),
+        "Recebe crédito; lucra se o ativo ficar dentro da faixa com baixa volatilidade.", frozenset({_SIDE, _HIGH}), long_vol=False, shared_center=False,
+    ),
+    _Structure(
         "iron_condor", "Iron condor",
         (_LegSpec(BUY, PUT, -2), _LegSpec(SELL, PUT, -1), _LegSpec(SELL, CALL, 1), _LegSpec(BUY, CALL, 2)),
         "Recebe crédito se o ativo ficar dentro da faixa; favorece volatilidade cara.", frozenset({_SIDE, _HIGH}),
@@ -107,6 +115,16 @@ STRUCTURES: tuple[_Structure, ...] = (
         "call_butterfly", "Borboleta com call",
         (_LegSpec(BUY, CALL, -1), _LegSpec(SELL, CALL, 0, 2), _LegSpec(BUY, CALL, 1)),
         "Débito pequeno, com ganho máximo se o ativo terminar no strike central.", frozenset({_SIDE}),
+    ),
+    _Structure(
+        "put_butterfly", "Borboleta com put",
+        (_LegSpec(BUY, PUT, 1), _LegSpec(SELL, PUT, 0, 2), _LegSpec(BUY, PUT, -1)),
+        "Débito pequeno, com ganho máximo se o ativo terminar no strike central.", frozenset({_SIDE}),
+    ),
+    _Structure(
+        "condor", "Condor",
+        (_LegSpec(BUY, CALL, -2), _LegSpec(SELL, CALL, -1), _LegSpec(SELL, CALL, 1), _LegSpec(BUY, CALL, 2)),
+        "Recebe crédito se o ativo ficar dentro da faixa ampla; asas mais largas que o iron condor.", frozenset({_SIDE, _HIGH}),
     ),
 )
 _BY_KEY = {structure.key: structure for structure in STRUCTURES}

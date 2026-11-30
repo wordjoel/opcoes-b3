@@ -28,6 +28,7 @@ from quant.risk import CapitalLimits, RiskLimits, assess_risk, decide, pnl_heatm
 from quant.structure import analyze_structure
 from quant.calendar_spreads import analyze_calendar, build_calendars
 from quant.lab import vertical_ranking
+from agents.jarbas import JarbasOrchestrator
 from quant.strategies import CHEAP_IV_RATIO, RICH_IV_RATIO, STRUCTURES, build_candidates, fits_regime
 from quant.volatility import bollinger_bands, ewma_volatility, historical_volatility, rolling_volatility
 
@@ -297,6 +298,10 @@ def strategies_view(
 
     use_book = chain.market_date is None
     candidates, unavailable = build_candidates(report.usable_quotes, spot, use_book=use_book, profile=profile)
+    try:
+        candidates = rank_opportunities(candidates, regime, iv_ratio, top=len(candidates))
+    except Exception:
+        pass
     events, events_error = _try_events(provider, symbol, market_today(now))
     rank_row: dict = {"missing": [], "iv_rank": None, "iv_percentile": None, "iv_samples": 0}
     if chain.market_date:
@@ -321,6 +326,7 @@ def strategies_view(
             "risk_reward": proposal.risk_reward_ratio,
             "probability_of_profit": position_pop(proposal.legs, ivs, spot, t, r),
             "greeks": greeks.__dict__ if greeks else None,
+            "math_consistent": JarbasOrchestrator().handle("math.validate", {"legs": [l.__dict__ for l in proposal.legs]}).get("consistent", False),
             "legs": [
                 {
                     "symbol": leg.symbol,
@@ -779,3 +785,20 @@ def scanner(
         missing=incomplete,
         label=contracts.label_from_status(status, derived=True),
     )
+
+def rank_opportunities(candidates, regime, iv_ratio, top: int = 10) -> list:
+    """Classifica oportunidades por compatibilidade de regime e risco/retorno."""
+    ranked = []
+    for c in candidates:
+        compatible = False
+        try:
+            compatible = bool(fits_regime(c.key, regime, iv_ratio))
+        except Exception:
+            compatible = False
+        rr = c.proposal.risk_reward_ratio
+        score = 1.0 if compatible else 0.0
+        if rr is not None:
+            score += min(float(rr), 10.0) / 10.0
+        ranked.append((score, c))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    return [item[1] for item in ranked[:top]]
