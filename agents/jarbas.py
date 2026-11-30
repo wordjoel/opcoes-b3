@@ -6,8 +6,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from core.types import OptionLeg
-from quant.independent_payoff import independent_analysis
 from quant.payoff import analyze_payoff
+from quant.independent_payoff import independent_analysis
+from agents.risk_agent import RiskAgent
 
 logger = logging.getLogger("B3.Jarbas")
 
@@ -66,6 +67,7 @@ class ExecutionRecord:
 class JarbasOrchestrator:
     def __init__(self) -> None:
         self.math = MathAgent()
+        self.risk = RiskAgent()
         self.records: list[ExecutionRecord] = []
 
     def handle(self, task: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -83,6 +85,14 @@ class JarbasOrchestrator:
                 }
                 ok = True
                 error = None
+            elif task == "risk.assess":
+                from core.types import OptionLeg as OL
+                from quant.risk import RiskLimits
+                proposal = None
+                # proposal and quotes are passed pre-built by caller
+                result = {"error": "risk.assess requer proposal/quotes no payload (não implementado nesta fase)"}
+                ok = False
+                error = result["error"]
             else:
                 result = {"error": f"tarefa desconhecida: {task}"}
                 ok = False
