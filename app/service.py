@@ -297,6 +297,10 @@ def strategies_view(
 
     use_book = chain.market_date is None
     candidates, unavailable = build_candidates(report.usable_quotes, spot, use_book=use_book, profile=profile)
+    try:
+        candidates = rank_opportunities(candidates, regime, iv_ratio, top=len(candidates))
+    except Exception:
+        pass
     events, events_error = _try_events(provider, symbol, market_today(now))
     rank_row: dict = {"missing": [], "iv_rank": None, "iv_percentile": None, "iv_samples": 0}
     if chain.market_date:
