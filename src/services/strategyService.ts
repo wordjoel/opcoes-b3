@@ -16,11 +16,12 @@ export async function fetchStrategiesCatalog(): Promise<ApiResponse<OptionStrate
 export function instantiateStrategyLegs(
   strategy: OptionStrategyCatalogItem,
   ticker = 'PETR4',
-  riskFreeRatePercent = 11.75
+  riskFreeRatePercent = 11.75,
+  override?: { spot: number; iv: number }
 ): { spot: number; legs: StrategyLeg[] } {
   const asset = DEMO_ASSETS.find((a) => a.ticker === ticker) ?? DEMO_ASSETS[0];
-  const spot = asset.spotPrice;
-  const iv = asset.ivCurrent;
+  const spot = override?.spot ?? asset.spotPrice;
+  const iv = override?.iv ?? asset.ivCurrent;
 
   const legs: StrategyLeg[] = strategy.legsTemplate.map((tpl, index) => {
     const rawStrike = spot * (1 + tpl.strikeOffsetPercent);

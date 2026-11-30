@@ -13,7 +13,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ onOpenMenu }) => {
   return (
     <nav
       aria-label="Navegação rápida mobile"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white/82 dark:bg-[#0D1322]/80 backdrop-blur-md border-t border-slate-200/80 dark:border-white/[0.08] px-2 flex items-center justify-around no-print"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 min-h-14 pb-[env(safe-area-inset-bottom)] bg-white/82 dark:bg-[#0D1322]/80 backdrop-blur-md border-t border-slate-200/80 dark:border-white/[0.08] px-2 flex items-center justify-around no-print"
     >
       {quickItems.map((item) => {
         const Icon = item.icon;

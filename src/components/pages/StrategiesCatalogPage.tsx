@@ -29,6 +29,11 @@ export const StrategiesCatalogPage: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string>(DEMO_STRATEGIES_CATALOG[0].id);
   const [compareMode, setCompareMode] = useState<boolean>(false);
   const [compareId, setCompareId] = useState<string>('iron-condor');
+  const [customAssets, setCustomAssets] = useState<
+    Array<{ ticker: string; spotPrice: number; ivCurrent: number }>
+  >([]);
+  const [newTicker, setNewTicker] = useState('');
+  const [newSpot, setNewSpot] = useState('');
 
   const filteredStrategies = useMemo(() => {
     return DEMO_STRATEGIES_CATALOG.filter((s) => {
@@ -52,8 +57,41 @@ export const StrategiesCatalogPage: React.FC = () => {
     );
   }, [compareId]);
 
+  const assetOptions = useMemo(() => {
+    const base = DEMO_ASSETS.map((a) => ({
+      ticker: a.ticker,
+      spotPrice: a.spotPrice,
+      ivCurrent: a.ivCurrent,
+    }));
+    const existing = new Set(base.map((a) => a.ticker));
+    const extra = customAssets.filter((a) => !existing.has(a.ticker));
+    return [...base, ...extra];
+  }, [customAssets]);
+
+  const selectedAsset = useMemo(
+    () => assetOptions.find((a) => a.ticker === referenceTicker) ?? assetOptions[0],
+    [assetOptions, referenceTicker]
+  );
+
+  const includeAsset = () => {
+    const ticker = newTicker.trim().toUpperCase();
+    const spot = Number(newSpot);
+    if (!ticker || !Number.isFinite(spot) || spot <= 0) return;
+    setCustomAssets((prev) =>
+      prev.some((a) => a.ticker === ticker)
+        ? prev
+        : [...prev, { ticker, spotPrice: spot, ivCurrent: 30 }]
+    );
+    setReferenceTicker(ticker);
+    setNewTicker('');
+    setNewSpot('');
+  };
+
   const previewSimulation = useMemo(() => {
-    const { spot, legs } = instantiateStrategyLegs(activeStrategy, referenceTicker);
+    const { spot, legs } = instantiateStrategyLegs(activeStrategy, referenceTicker, 11.75, {
+      spot: selectedAsset.spotPrice,
+      iv: selectedAsset.ivCurrent,
+    });
     const curve = buildPayoffCurve(legs, spot);
     const metrics = computeStrategyMetrics(legs, spot);
     const contracts = legs.reduce((acc, l) => acc + l.quantity, 0);
@@ -71,15 +109,18 @@ export const StrategiesCatalogPage: React.FC = () => {
       liquidityScore: universeObj?.liquidityScore ?? 92,
       estProbability: Math.min(82, Math.max(28, Math.round(62 - Math.abs(metrics.portfolioDelta) * 0.08))),
     };
-  }, [activeStrategy, referenceTicker]);
+  }, [activeStrategy, referenceTicker, selectedAsset]);
 
   const compareSimulation = useMemo(() => {
     if (!compareMode) return null;
-    const { spot, legs } = instantiateStrategyLegs(compareStrategy, referenceTicker);
+    const { spot, legs } = instantiateStrategyLegs(compareStrategy, referenceTicker, 11.75, {
+      spot: selectedAsset.spotPrice,
+      iv: selectedAsset.ivCurrent,
+    });
     const metrics = computeStrategyMetrics(legs, spot);
     const contracts = legs.reduce((acc, l) => acc + l.quantity, 0);
     return { spot, legs, metrics, contracts };
-  }, [compareMode, compareStrategy, referenceTicker]);
+  }, [compareMode, compareStrategy, referenceTicker, selectedAsset]);
 
   return (
     <div className="space-y-6">
@@ -128,7 +169,7 @@ export const StrategiesCatalogPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <div>
             <label htmlFor="strat-ref-ticker" className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
               Ativo Base
@@ -139,17 +180,57 @@ export const StrategiesCatalogPage: React.FC = () => {
               onChange={(e) => setReferenceTicker(e.target.value)}
               className="rounded-lg border border-slate-200 dark:border-white/[0.1] bg-slate-50 dark:bg-[#0B1120] px-3 py-1.5 text-xs font-mono text-slate-900 dark:text-slate-100"
             >
-              {DEMO_ASSETS.map((a) => (
+              {assetOptions.map((a) => (
                 <option key={a.ticker} value={a.ticker}>
                   {a.ticker} ({formatBRL(a.spotPrice)})
                 </option>
               ))}
             </select>
           </div>
+          <div className="flex items-end gap-1.5">
+            <div>
+              <label htmlFor="strat-new-ticker" className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                Incluir Ativo
+              </label>
+              <input
+                id="strat-new-ticker"
+                value={newTicker}
+                onChange={(e) => setNewTicker(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') includeAsset();
+                }}
+                placeholder="TICKER"
+                className="w-24 rounded-lg border border-slate-200 dark:border-white/[0.1] bg-slate-50 dark:bg-[#0B1120] px-2.5 py-1.5 text-xs font-mono uppercase text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+              />
+            </div>
+            <div>
+              <label htmlFor="strat-new-spot" className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                Preço
+              </label>
+              <input
+                id="strat-new-spot"
+                value={newSpot}
+                onChange={(e) => setNewSpot(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') includeAsset();
+                }}
+                inputMode="decimal"
+                placeholder="0,00"
+                className="w-20 rounded-lg border border-slate-200 dark:border-white/[0.1] bg-slate-50 dark:bg-[#0B1120] px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={includeAsset}
+              className="rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-600/10 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-600/20 transition-colors cursor-pointer"
+            >
+              Incluir
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => setCompareMode((v) => !v)}
-            className={`mt-4 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               compareMode
                 ? 'bg-blue-600 border-blue-600 text-white'
                 : 'border-slate-200 dark:border-white/[0.1] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.05]'

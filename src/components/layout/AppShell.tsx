@@ -30,7 +30,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       <div className="relative flex-1 min-w-0 flex flex-col">
         <MarketCenterBackdrop variant="workspace" />
 
-        <header className="sticky top-0 z-30 h-14 sm:h-16 bg-white/80 dark:bg-[#0A0E17]/78 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.08] px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-30 min-h-14 sm:min-h-16 bg-white/80 dark:bg-[#0A0E17]/78 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.08] px-4 sm:px-6 pt-[env(safe-area-inset-top)] flex items-center justify-between gap-4 no-print">
           {/* Zone 1: Mobile menu trigger + Breadcrumb */}
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -78,7 +78,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           <GlobalAssetSearch />
         </div>
 
-        <main className="relative z-10 flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-20 lg:pb-8 max-w-[1440px] w-full mx-auto">
+        <main className="relative z-10 flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8 max-w-[1440px] w-full mx-auto">
           <div
             key={location.pathname}
             className="module-enter module-stage-glass rounded-2xl p-3.5 sm:p-5 lg:p-6"
