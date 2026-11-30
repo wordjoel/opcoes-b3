@@ -779,3 +779,20 @@ def scanner(
         missing=incomplete,
         label=contracts.label_from_status(status, derived=True),
     )
+
+def rank_opportunities(candidates, regime, iv_ratio, top: int = 10) -> list:
+    """Classifica oportunidades por compatibilidade de regime e risco/retorno."""
+    ranked = []
+    for c in candidates:
+        compatible = False
+        try:
+            compatible = bool(fits_regime(c.key, regime, iv_ratio))
+        except Exception:
+            compatible = False
+        rr = c.proposal.risk_reward_ratio
+        score = 1.0 if compatible else 0.0
+        if rr is not None:
+            score += min(float(rr), 10.0) / 10.0
+        ranked.append((score, c))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    return [item[1] for item in ranked[:top]]
