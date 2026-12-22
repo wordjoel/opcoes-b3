@@ -1,0 +1,9 @@
+============================= test session starts =============================
+ERROR: file or directory not found: tests/
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\wordi\Downloads\b3-opþ§es-pro
+plugins: anyio-4.16.0
+collected 0 items
+
+========================= no tests collected in 0.01s =========================
+

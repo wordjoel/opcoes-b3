@@ -1,4 +1,5 @@
-import { ApiError, ApiResponse, AuthSession, BackendConfig } from '../types/api';
+export type { ApiResponse } from '../types/api';
+import { ApiError, AuthSession, BackendConfig } from '../types/api';
 
 const DEFAULT_CONFIG: BackendConfig = {
   baseUrl: import.meta.env.VITE_API_BASE_URL ?? '',
