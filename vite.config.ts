@@ -1,6 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
@@ -60,6 +59,49 @@ export default defineConfig(() => {
               short_name: 'Scanner',
               description: 'Triagem e ranking de opções B3',
               url: '/scanner',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            // Atalhos para os 6 ambientes da Central de Comando
+            {
+              name: 'Central de Comando',
+              short_name: 'Central',
+              description: 'Mercado, alertas, oportunidades, riscos e agentes',
+              url: '/',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Mercado',
+              short_name: 'Mercado',
+              description: 'Cartões por ativo com cotações, liquidez e volatilidade',
+              url: '/mercado',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Oportunidades',
+              short_name: 'Oportunidades',
+              description: 'Radar, Garimpeiro, travas e fluxo diário',
+              url: '/oportunidades',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Análise',
+              short_name: 'Análise',
+              description: 'Quantitativa, fundamentalista, técnica eLaboratório',
+              url: '/analise',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Patrimônio',
+              short_name: 'Patrimônio',
+              description: 'Carteiras, posições, proventos e risco consolidado',
+              url: '/patrimonio',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Ferramentas',
+              short_name: 'Ferramentas',
+              description: 'Calculadoras e configurações',
+              url: '/ferramentas',
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
           ],

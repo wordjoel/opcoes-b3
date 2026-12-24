@@ -45,6 +45,25 @@ const StrategyLabPage = lazy(() =>
 const PortfolioPage = lazy(() =>
   import('./components/pages/PortfolioPage').then((m) => ({ default: m.PortfolioPage }))
 );
+// Páginas dos 6 ambientes da Central de Comando
+const CentralPage = lazy(() =>
+  import('./components/pages/CentralPage').then((m) => ({ default: m.CentralPage }))
+);
+const MercadoPage = lazy(() =>
+  import('./components/pages/MercadoPage').then((m) => ({ default: m.MercadoPage }))
+);
+const OportunidadesPage = lazy(() =>
+  import('./components/pages/OportunidadesPage').then((m) => ({ default: m.OportunidadesPage }))
+);
+const AnalisePage = lazy(() =>
+  import('./components/pages/AnalisePage').then((m) => ({ default: m.AnalisePage }))
+);
+const PatrimonioPage = lazy(() =>
+  import('./components/pages/PatrimonioPage').then((m) => ({ default: m.PatrimonioPage }))
+);
+const FerramentasPage = lazy(() =>
+  import('./components/pages/FerramentasPage').then((m) => ({ default: m.FerramentasPage }))
+);
 const RiskManagementPage = lazy(() =>
   import('./components/pages/RiskManagementPage').then((m) => ({
     default: m.RiskManagementPage,
@@ -110,6 +129,13 @@ export default function App() {
                     <Route path="/agentes" element={<AgentsPage />} />
                     <Route path="/relatorios" element={<ReportsPage />} />
                     <Route path="/configuracoes" element={<SettingsPage />} />
+                    {/* Os 6 ambientes da Central de Comando */}
+                    <Route path="/central" element={<CentralPage />} />
+                    <Route path="/mercado" element={<MercadoPage />} />
+                    <Route path="/oportunidades" element={<OportunidadesPage />} />
+                    <Route path="/analise" element={<AnalisePage />} />
+                    <Route path="/patrimonio" element={<PatrimonioPage />} />
+                    <Route path="/ferramentas" element={<FerramentasPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </Suspense>
